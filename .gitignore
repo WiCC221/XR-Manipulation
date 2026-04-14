@@ -1,0 +1,59 @@
+/[Aa]ssets/AssetStoreTools*
+
+# --- Unity 生成目录 ---
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Mm]emory[Cc]aptures/
+
+# --- Unity 日志 ---
+[Ll]ogs/
+
+# --- 自动化生成的文件 ---
+Assets/AddressableAssetsData/*/*.bin*
+Assets/StreamingAssets/aa.meta
+Assets/StreamingAssets/aa/*
+
+# --- 工程元数据 ---
+/UserSettings/
+/ProjectSettings/ProjectChecksums.asset
+
+# --- IDE 缓存与临时文件 ---
+.vs/
+.gradle/
+ExportedObj/
+.consulo/
+.idea/
+.vscode/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svclog
+*.pdb
+*.opendb
+*.db
+
+# --- 系统相关 ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- 崩溃日志与测试 ---
+sysinfo.txt
+CrashReporting/
+
+# --- ML-Agents 训练结果 ---
+results/
+Logs/Trajectories/
+
+# --- 本地工具配置 ---
+.claude/
+intruction.txt
