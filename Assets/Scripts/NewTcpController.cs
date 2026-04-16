@@ -48,18 +48,13 @@ public class NewTcpController : MonoBehaviour
     [SerializeField] private Transform[] jointDriveNodes = new Transform[6];
 
     // Same offsets / euler bases as TcpController for display mirroring
-    [SerializeField] private float[]   poseOffset   = { 0f, 90f, 90f, -90f, -180f, 0f };
-    [SerializeField] private Vector3[] jointEulerBase = {
-        new Vector3(-180f, 0f,   0f),
-        new Vector3( -90f, 0f,  90f),
-        new Vector3(   0f,-90f,  0f),
-        new Vector3(   0f, 90f,  0f),
-        new Vector3( 180f, 0f,  90f),
-        Vector3.zero
-    };
+    [SerializeField] private float[]   poseOffset   = { 0f, 90f, -90f, -90f, -180f, 0f };
+    // Joint 2 (elbow_flex): mirrored 180° and direction-inverted vs real robot.
+    // Joint 3 (wrist_flex): direction-inverted vs real robot.
+    private static readonly bool[] InvertJoint = { false, false, true, true, false, false };
     private static readonly EulerComponent[] ControlledComponents = {
         EulerComponent.Y, EulerComponent.X, EulerComponent.Y,
-        EulerComponent.Y, EulerComponent.X, EulerComponent.X
+        EulerComponent.Y, EulerComponent.X, EulerComponent.X  // gripper uses X
     };
 
     // Joint name → index mapping (matches server key order)
@@ -98,6 +93,9 @@ public class NewTcpController : MonoBehaviour
     private float nextSendTime;
     private bool  isConnecting;
 
+    // Captured at Start() from actual joint transforms — used as euler base in ApplyPoseToRobot
+    private readonly Vector3[] capturedEulerBase = new Vector3[6];
+
     /// <summary>Fired on the main thread each time a pose update arrives from the server.</summary>
     public event Action<Dictionary<string, float>> PoseReceived;
 
@@ -109,21 +107,31 @@ public class NewTcpController : MonoBehaviour
 
     private async void Start()
     {
+        // Capture actual initial euler angles from each joint transform
+        for (int i = 0; i < capturedEulerBase.Length; i++)
+        {
+            Transform joint = GetDriveNode(i);
+            capturedEulerBase[i] = joint != null ? joint.localEulerAngles : Vector3.zero;
+        }
+
         if (connectOnStart)
             await ConnectAsync();
     }
 
     private void Update()
     {
-        // Drain received pose queue on main thread
+        // Only use the latest pose — drain queue and keep last to avoid stuttering
+        float[] latestPose = null;
         while (receivedQueue.TryDequeue(out float[] pose))
-        {
-            ApplyPoseToRobot(pose);
+            latestPose = pose;
 
-            // Build named dict and print
+        if (latestPose != null)
+        {
+            ApplyPoseToRobot(latestPose);
+
             var named = new Dictionary<string, float>();
-            for (int i = 0; i < JointNames.Length && i < pose.Length; i++)
-                named[JointNames[i]] = pose[i];
+            for (int i = 0; i < JointNames.Length && i < latestPose.Length; i++)
+                named[JointNames[i]] = latestPose[i];
 
             var sb = new StringBuilder("[Pose] ");
             foreach (var kv in named)
@@ -322,8 +330,9 @@ public class NewTcpController : MonoBehaviour
 
             float offset = i < poseOffset.Length ? poseOffset[i] : 0f;
             float angle  = poseArray[i] - offset;
+            if (i < InvertJoint.Length && InvertJoint[i]) angle = -angle;
 
-            Vector3 euler = i < jointEulerBase.Length ? jointEulerBase[i] : joint.localEulerAngles;
+            Vector3 euler = capturedEulerBase[i];
             switch (i < ControlledComponents.Length ? ControlledComponents[i] : EulerComponent.Y)
             {
                 case EulerComponent.X: euler.x = angle; break;

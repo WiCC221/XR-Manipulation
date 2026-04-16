@@ -549,12 +549,12 @@ MonoBehaviour:
   connectOnStart: 1
   sendRateHz: 30
   robotJoints:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 950674793314885804}
+  - {fileID: 6522294792009812064}
+  - {fileID: 4404974765174573894}
+  - {fileID: 8075067108105946079}
+  - {fileID: 4742576501179545493}
+  - {fileID: 3953358307339697118}
   jointDriveNodes:
   - {fileID: 0}
   - {fileID: 0}
@@ -565,17 +565,10 @@ MonoBehaviour:
   poseOffset:
   - 0
   - 90
-  - 90
   - -90
+  - 90
   - -180
   - 0
-  jointEulerBase:
-  - {x: -180, y: 0, z: 0}
-  - {x: -90, y: 0, z: 90}
-  - {x: 0, y: -90, z: 0}
-  - {x: 0, y: 90, z: 0}
-  - {x: 180, y: 0, z: 90}
-  - {x: 0, y: 0, z: 0}
   enableKeyboardControl: 1
 --- !u!1 &963194225
 GameObject:
@@ -662,8 +655,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 963194225}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -10}
+  m_LocalRotation: {x: 0.031049242, y: -0.8919363, z: -0.062049426, w: -0.44680586}
+  m_LocalPosition: {x: -3.6032848, y: 0.71061295, z: 1.6712497}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
